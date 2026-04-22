@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>药食之道 - 我的</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", serif;
+        }
+
+        body {
+            background-color: #f8f5f0;
+            color: #333;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 60px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 中式纹样背景 */
+        .pattern-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='rgba(138, 109, 59, 0.03)'%3E%3Cpath d='M39.5,120.5L20,101L39.5,81.5L59,101L39.5,120.5zM69,150L49.5,130.5L69,111L88.5,130.5L69,150zM98.5,180L79,160.5L98.5,141L118,160.5L98.5,180zM157.5,120.5L138,101L157.5,81.5L177,101L157.5,120.5zM128,150L108.5,130.5L128,111L147.5,130.5L128,150zM187,80.5L167.5,61L187,41.5L206.5,61L187,80.5zM108.5,80.5L89,61L108.5,41.5L128,61L108.5,80.5zM79,51L59.5,31.5L79,12L98.5,31.5L79,51zM49.5,80.5L30,61L49.5,41.5L69,61L49.5,80.5z'/%3E%3C/svg%3E");
+            z-index: 0;
+        }
+
+        /* 草药剪影装饰 */
+        .herb-decoration {
+            position: absolute;
+            top: 120px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='rgba(138, 109, 59, 0.05)'%3E%3Cpath d='M50,10C27.9,10,10,27.9,10,50s17.9,40,40,40s40-17.9,40-40S72.1,10,50,10zM50,75c-13.8,0-25-11.2-25-25s11.2-25,25-25s25,11.2,25,25S63.8,75,50,75zM65,50c0,8.3-6.7,15-15,15s-15-6.7-15-15s6.7-15,15-15S65,41.7,65,50zM50,30c-2.8,0-5,2.2-5,5s2.2,5,5,5s5-2.2,5-5S52.8,30,50,30zM50,40c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S51.1,40,50,40zM50,60c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S51.1,60,50,60zM50,70c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S51.1,70,50,70z'/%3E%3C/svg%3E");
+            background-size: contain;
+            z-index: 0;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            height: 56px;
+            background-color: #8a6d3b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* 用户信息区域 */
+        .user-section {
+            background-color: #8a6d3b;
+            padding: 20px 15px;
+            border-radius: 0 0 20px 20px;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 25px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .user-avatar-wrapper {
+            position: relative;
+            margin-right: 15px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='20' r='10' fill='%238a6d3b'/%3E%3Ccircle cx='30' cy='40' r='15' fill='%238a6d3b'/%3E%3C/svg%3E");
+            border: 2px solid rgba(255,255,255,0.8);
+        }
+
+        .avatar-edit {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .avatar-edit-icon {
+            width: 12px;
+            height: 12px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238a6d3b'%3E%3Cpath d='M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z'/%3E%3C/svg%3E");
+            background-size: contain;
+        }
+
+        .user-detail {
+            flex: 1;
+            position: relative;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .user-tag {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .user-edit-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* 健康状态卡片 */
+        .health-card {
+            margin: 0 15px 20px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 1;
+        }
+
+        .health-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f5f2ed;
+        }
+
+        .health-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #8a6d3b;
+        }
+
+        .health-edit-btn {
+            padding: 6px 12px;
+            background-color: #faf7f2;
+            color: #8a6d3b;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .health-edit-btn:hover {
+            background-color: #8a6d3b;
+            color: #fff;
+        }
+
+        /* 健康信息展示样式 */
+        .health-view {
+            display: block;
+        }
+
+        .health-info-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .health-info-item {
+            background-color: #faf7f2;
+            padding: 12px 15px;
+            border-radius: 12px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* 健康信息编辑样式 */
+        .health-edit {
+            display: none;
+        }
+
+        .edit-section {
+            margin-bottom: 18px;
+        }
+
+        .edit-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            background-color: #faf7f2;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .checkbox-item.checked {
+            border-color: #8a6d3b;
+            background-color: rgba(138, 109, 59, 0.08);
+            color: #8a6d3b;
+            font-weight: 500;
+        }
+
+        .input-item {
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 15px;
+            border: 1px solid #e8e0d1;
+            border-radius: 10px;
+            background-color: #faf7f2;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .edit-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cancel-btn, .save-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cancel-btn {
+            background-color: #f5f2ed;
+            color: #666;
+        }
+
+        .save-btn {
+            background-color: #8a6d3b;
+            color: #fff;
+        }
+
+        /* 内容切换导航 */
+        .content-nav {
+            margin: 0 15px 15px;
+            display: flex;
+            background-color: #faf7f2;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item.active {
+            background-color: #8a6d3b;
+            color: #fff;
+        }
+
+        /* 内容展示区域 */
+        .content-section {
+            padding: 0 15px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 内容项切换控制 */
+        .content-item {
+            display: none;
+            width: 100%;
+        }
+
+        .content-item.active {
+            display: block;
+        }
+
+        /* 瀑布流样式（我的发布/我的收藏） */
+        .waterfall-content {
+            column-count: 2;
+            column-gap: 12px;
+        }
+
+        .waterfall-item {
+            break-inside: avoid;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            background-color: #fff;
+        }
+
+        .waterfall-img {
+            width: 100%;
+            height: 180px;
+            background-color: #f5f2ed;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='rgba(138, 109, 59, 0.1)'%3E%3Cpath d='M77.7,107.9c-8.9-8.9-8.9-23.3,0-32.2c8.9-8.9,23.3-8.9,32.2,0c8.9,8.9,8.9,23.3,0,32.2C101,116.8,86.6,116.8,77.7,107.9z M62.5,92.7c-8.9-8.9-8.9-23.3,0-32.2c8.9-8.9,23.3-8.9,32.2,0c8.9,8.9,8.9,23.3,0,32.2C85.8,101.6,71.4,101.6,62.5,92.7z M137.5,107.9c-8.9-8.9-8.9-23.3,0-32.2c8.9-8.9,23.3-8.9,32.2,0c8.9,8.9,8.9,23.3,0,32.2C160.8,116.8,146.4,116.8,137.5,107.9z'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .waterfall-info {
+            padding: 12px;
+        }
+
+        .waterfall-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .waterfall-desc {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.4;
+        }
+
+        /* 时间轴样式（饮食记录） */
+        .timeline-content {
+            background-color: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #8a6d3b;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 5px;
+            top: 16px;
+            bottom: -24px;
+            width: 2px;
+            background-color: #f5f2ed;
+        }
+
+        .timeline-item:last-child .timeline-line {
+            display: none;
+        }
+
+        .timeline-date {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .timeline-card {
+            background-color: #faf7f2;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .timeline-meal {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .timeline-foods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .timeline-food {
+            font-size: 12px;
+            padding: 4px 10px;
+            background-color: #fff;
+            border-radius: 16px;
+            color: #666;
+        }
+
+        /* 退出登录按钮 */
+        .logout-btn {
+            margin: 0 15px 20px;
+            width: calc(100% - 30px);
+            height: 48px;
+            background-color: #fff;
+            color: #e63946;
+            border: 1px solid #e63946;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #fef2f2;
+        }
+
+        /* 底部导航栏 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 600px;
+            height: 60px;
+            background-color: #fff;
+            border-top: 1px solid #f5f2ed;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 5px 0;
+            transition: all 0.2s ease;
+        }
+
+        .tab-item.active {
+            color: #8a6d3b;
+            transform: translateY(-2px);
+        }
+
+        .tab-icon {
+            width: 28px;
+            height: 28px;
+            margin-bottom: 4px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* 个人信息编辑弹窗（包含设置） */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 400px;
+            background-color: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f5f2ed;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #8a6d3b;
+        }
+
+        .modal-close {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z'/%3E%3C/svg%3E");
+            background-size: contain;
+        }
+
+        .modal-form-item {
+            margin-bottom: 15px;
+        }
+
+        .modal-form-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .modal-form-input {
+            width: 100%;
+            height: 45px;
+            padding: 0 15px;
+            border: 1px solid #e8e0d1;
+            border-radius: 10px;
+            background-color: #faf7f2;
+            font-size: 16px;
+        }
+
+        /* 设置选项区域 */
+        .settings-group {
+            margin: 20px 0;
+            padding-top: 15px;
+            border-top: 1px solid #f5f2ed;
+        }
+
+        .settings-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            cursor: pointer;
+        }
+
+        .settings-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .settings-text {
+            font-size: 15px;
+            color: #333;
+            flex: 1;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-cancel, .modal-save {
+            flex: 1;
+            height: 42px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .modal-cancel {
+            background-color: #f5f2ed;
+            color: #666;
+        }
+
+        .modal-save {
+            background-color: #8a6d3b;
+            color: #fff;
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f5f2ed;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #8a6d3b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 中式纹样背景 -->
+        <div class="pattern-bg"></div>
+        <!-- 草药剪影装饰 -->
+        <div class="herb-decoration"></div>
+        
+        <!-- 顶部导航 -->
+        <div class="header">
+            <div class="header-title">我的</div>
+        </div>
+        
+        <!-- 用户信息区域 -->
+        <div class="user-section">
+            <div class="user-info">
+                <div class="user-avatar-wrapper">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <div class="avatar-edit" onclick="openAvatarUpload()">
+                        <div class="avatar-edit-icon"></div>
+                    </div>
+                </div>
+                <div class="user-detail">
+                    <div class="user-name" id="showUsername">药食养生家</div>
+                    <div class="user-tag" id="showUserTag">已完善健康信息 | 养生达人</div>
+                    <div class="user-edit-btn" onclick="openUserInfoModal()">编辑资料</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 健康状态卡片 -->
+        <div class="health-card">
+            <div class="health-header">
+                <div class="health-title">我的健康状态</div>
+                <div class="health-edit-btn" id="showEditBtn">编辑健康信息</div>
+            </div>
+            
+            <!-- 健康信息展示区域 -->
+            <div class="health-view" id="healthView">
+                <div class="health-info-list">
+                    <div class="health-info-item">
+                        <div class="info-label">基础疾病</div>
+                        <div class="info-value" id="showDisease">无基础疾病</div>
+                    </div>
+                    <div class="health-info-item">
+                        <div class="info-label">调理目标</div>
+                        <div class="info-value" id="showGoal">养脾胃、祛湿气</div>
+                    </div>
+                    <div class="health-info-item">
+                        <div class="info-label">饮食偏好</div>
+                        <div class="info-value" id="showPreference">清淡、低糖</div>
+                    </div>
+                    <div class="health-info-item">
+                        <div class="info-label">食物过敏源</div>
+                        <div class="info-value" id="showAllergy">无</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 健康信息编辑区域 -->
+            <div class="health-edit" id="healthEdit">
+                <!-- 基础疾病编辑 -->
+                <div class="edit-section">
+                    <div class="edit-section-title">基础疾病</div>
+                    <div class="checkbox-group" id="diseaseGroup">
+                        <div class="checkbox-item" data-value="胃病">胃病</div>
+                        <div class="checkbox-item" data-value="糖尿病">糖尿病</div>
+                        <div class="checkbox-item" data-value="高血压">高血压</div>
+                        <div class="checkbox-item" data-value="高血脂">高血脂</div>
+                        <div class="checkbox-item checked" data-value="无基础疾病">无基础疾病</div>
+                    </div>
+                </div>
+                
+                <!-- 调理目标编辑 -->
+                <div class="edit-section">
+                    <div class="edit-section-title">调理目标</div>
+                    <div class="checkbox-group" id="goalGroup">
+                        <div class="checkbox-item checked" data-value="养脾胃">养脾胃</div>
+                        <div class="checkbox-item checked" data-value="祛湿气">祛湿气</div>
+                        <div class="checkbox-item" data-value="补气血">补气血</div>
+                        <div class="checkbox-item" data-value="降三高">降三高</div>
+                        <div class="checkbox-item" data-value="助睡眠">助睡眠</div>
+                    </div>
+                </div>
+                
+                <!-- 饮食偏好编辑 -->
+                <div class="edit-section">
+                    <div class="edit-section-title">饮食偏好与过敏源</div>
+                    <div class="input-item">
+                        <div class="input-label">饮食偏好</div>
+                        <input type="text" class="form-input" id="preferenceInput" placeholder="如：素食、清淡、低糖等" value="清淡、低糖">
+                    </div>
+                    <div class="input-item">
+                        <div class="input-label">食物过敏源</div>
+                        <input type="text" class="form-input" id="allergyInput" placeholder="如：海鲜、花生、牛奶等" value="无">
+                    </div>
+                </div>
+                
+                <!-- 编辑操作按钮 -->
+                <div class="edit-footer">
+                    <button class="cancel-btn" id="cancelEditBtn">取消</button>
+                    <button class="save-btn" id="saveHealthBtn">保存</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 内容切换导航 -->
+        <div class="content-nav">
+            <div class="nav-item active" data-tab="publish">我的发布</div>
+            <div class="nav-item" data-tab="collect">我的收藏</div>
+            <div class="nav-item" data-tab="record">饮食记录</div>
+        </div>
+        
+        <!-- 内容展示区域 -->
+        <div class="content-section">
+            <!-- 我的发布（瀑布流） -->
+            <div class="content-item active" id="publishContent">
+                <div class="waterfall-content">
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">山药小米粥的养生做法</div>
+                            <div class="waterfall-desc">健脾养胃，适合早餐食用，做法简单易操作</div>
+                        </div>
+                    </div>
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">夏季祛湿汤品推荐</div>
+                            <div class="waterfall-desc">冬瓜薏米汤，清热祛湿，适合夏季饮用</div>
+                        </div>
+                    </div>
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">秋季养生茶配方</div>
+                            <div class="waterfall-desc">枸杞菊花茶，滋阴润燥，每天一杯更健康</div>
+                        </div>
+                    </div>
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">低糖素食菜谱合集</div>
+                            <div class="waterfall-desc">适合控糖人群的素食做法，营养均衡</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 我的收藏（瀑布流） -->
+            <div class="content-item" id="collectContent">
+                <div class="waterfall-content">
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">红枣桂圆粥的做法</div>
+                            <div class="waterfall-desc">补气血，适合女性日常养生食用</div>
+                        </div>
+                    </div>
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">陈皮老鸭汤</div>
+                            <div class="waterfall-desc">理气健脾，化痰止咳，秋冬滋补佳品</div>
+                        </div>
+                    </div>
+                    <div class="waterfall-item">
+                        <div class="waterfall-img"></div>
+                        <div class="waterfall-info">
+                            <div class="waterfall-title">茯苓糕制作教程</div>
+                            <div class="waterfall-desc">利水渗湿，健脾和胃，传统中式糕点</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 饮食记录（时间轴） -->
+            <div class="content-item" id="recordContent">
+                <div class="timeline-content">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-line"></div>
+                        <div class="timeline-date">2026-03-08 今天</div>
+                        <div class="timeline-card">
+                            <div class="timeline-meal">早餐</div>
+                            <div class="timeline-foods">
+                                <div class="timeline-food">山药小米粥</div>
+                                <div class="timeline-food">水煮蛋</div>
+                                <div class="timeline-food">枸杞菊花茶</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-line"></div>
+                        <div class="timeline-date">2026-03-08 今天</div>
+                        <div class="timeline-card">
+                            <div class="timeline-meal">午餐</div>
+                            <div class="timeline-foods">
+                                <div class="timeline-food">清蒸鲈鱼</div>
+                                <div class="timeline-food">清炒西兰花</div>
+                                <div class="timeline-food">糙米饭</div>
+                                <div class="timeline-food">冬瓜薏米汤</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-line"></div>
+                        <div class="timeline-date">2026-03-07 昨天</div>
+                        <div class="timeline-card">
+                            <div class="timeline-meal">晚餐</div>
+                            <div class="timeline-foods">
+                                <div class="timeline-food">杂粮粥</div>
+                                <div class="timeline-food">凉拌黄瓜</div>
+                                <div class="timeline-food">清蒸南瓜</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-line"></div>
+                        <div class="timeline-date">2026-03-07 昨天</div>
+                        <div class="timeline-card">
+                            <div class="timeline-meal">午餐</div>
+                            <div class="timeline-foods">
+                                <div class="timeline-food">香菇青菜</div>
+                                <div class="timeline-food">小米饭</div>
+                                <div class="timeline-food">红枣桂圆汤</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">2026-03-06 前天</div>
+                        <div class="timeline-card">
+                            <div class="timeline-meal">早餐</div>
+                            <div class="timeline-foods">
+                                <div class="timeline-food">全麦面包</div>
+                                <div class="timeline-food">无糖豆浆</div>
+                                <div class="timeline-food">小番茄</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 退出登录按钮 -->
+        <button class="logout-btn" id="logoutBtn">退出登录</button>
+        
+        <!-- 底部导航 -->
+        <div class="tab-bar">
+            <div class="tab-item" onclick="navigateTo('index.html')">
+                <div class="tab-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23999' d='M14,24 C8.5,24 4,20.5 4,16 C4,12 7,8 11,6 C10,3 12,1 14,1 C16,1 18,3 17,6 C21,8 24,12 24,16 C24,20.5 19.5,24 14,24 Z M14,4 C13.4,4 12.9,4.2 12.5,4.5 C11,5.5 8,7.9 8,12 C8,15 11,18 14,18 C17,18 20,15 20,12 C20,7.9 17,5.5 15.5,4.5 C15.1,4.2 14.6,4 14,4 Z'%3E%3C/path%3E%3C/svg%3E');"></div>
+                <div>首页</div>
+            </div>
+            <div class="tab-item" onclick="navigateTo('recipe.html')">
+                <div class="tab-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23999' d='M22,11 L16,11 L16,3 C16,1.9 15.1,1 14,1 C12.9,1 12,1.9 12,3 L12,11 L6,11 C4.9,11 4,11.9 4,13 C4,14.1 4.9,15 6,15 L10,15 L10,25 C10,26.1 10.9,27 12,27 L16,27 C17.1,27 18,26.1 18,25 L18,15 L22,15 C23.1,15 24,14.1 24,13 C24,11.9 23.1,11 22,11 Z'%3E%3C/path%3E%3C/svg%3E');"></div>
+                <div>食谱</div>
+            </div>
+            <div class="tab-item" onclick="navigateTo('mall.html')">
+                <div class="tab-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23999' d='M21,4 H7 C5.3,4 4,5.3 4,7 L4,21 C4,22.7 5.3,24 7,24 L21,24 C22.7,24 24,22.7 24,21 L24,7 C24,5.3 22.7,4 21,4 Z M7,22 L7,7 L21,7 L21,22 L7,22 Z M9,9 H19 V11 H9 V9 Z M9,13 H19 V15 H9 V13 Z M9,17 H16 V19 H9 V17 Z'%3E%3C/path%3E%3C/svg%3E');"></div>
+                <div>商城</div>
+            </div>
+            <div class="tab-item active" onclick="navigateTo('mine.html')">
+                <div class="tab-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%238a6d3b' d='M14,2 C7.4,2 2,7.4 2,14 C2,20.6 7.4,26 14,26 C20.6,26 26,20.6 26,14 C26,7.4 20.6,2 14,2 Z M14,24 C8.5,24 4,19.5 4,14 C4,8.5 8.5,4 14,4 C19.5,4 24,8.5 24,14 C24,19.5 19.5,24 14,24 Z M14,7 C12.3,7 11,8.3 11,10 C11,11.7 12.3,13 14,13 C15.7,13 17,11.7 17,10 C17,8.3 15.7,7 14,7 Z M14,15 C10.7,15 8,17 8,20 L10,20 C10,18.3 11.7,17 14,17 C16.3,17 18,18.3 18,20 L20,20 C20,17 17.3,15 14,15 Z'%3E%3C/path%3E%3C/svg%3E');"></div>
+                <div>我的</div>
+            </div>
+        </div>
+        
+        <!-- 个人信息编辑弹窗（包含设置） -->
+        <div class="modal" id="userInfoModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">编辑个人资料</div>
+                    <div class="modal-close" onclick="closeUserInfoModal()"></div>
+                </div>
+                <div class="modal-form-item">
+                    <label class="modal-form-label">昵称</label>
+                    <input type="text" class="modal-form-input" id="usernameInput" placeholder="请输入昵称">
+                </div>
+                <div class="modal-form-item">
+                    <label class="modal-form-label">个人标签</label>
+                    <input type="text" class="modal-form-input" id="usertagInput" placeholder="如：养生达人、美食爱好者">
+                </div>
+                
+                <!-- 设置选项区域 -->
+                <div class="settings-group">
+                    <div class="settings-title">设置</div>
+                    <div class="settings-item" onclick="alert('清除缓存功能已触发')">
+                        <div class="settings-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238a6d3b'%3E%3Cpath d='M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z'/%3E%3C/svg%3E');"></div>
+                        <div class="settings-text">清除缓存</div>
+                    </div>
+                    <div class="settings-item" onclick="alert('消息通知设置已打开')">
+                        <div class="settings-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238a6d3b'%3E%3Cpath d='M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M11,7H13L17,12H14V16H10V12H7L11,7Z'/%3E%3C/svg%3E');"></div>
+                        <div class="settings-text">消息通知</div>
+                    </div>
+                    <div class="settings-item" onclick="alert('关于我们：药食之道 v1.0')">
+                        <div class="settings-icon" style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238a6d3b'%3E%3Cpath d='M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M13,17H11V15H13M13,13H11V7H13'/%3E%3C/svg%3E');"></div>
+                        <div class="settings-text">关于我们</div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button class="modal-cancel" onclick="closeUserInfoModal()">取消</button>
+                    <button class="modal-save" onclick="saveUserInfo()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载初始化
+        window.onload = function () {
+            // 验证登录状态
+            const isLogin = localStorage.getItem('isLogin');
+            if (!isLogin || isLogin !== 'true') {
+                localStorage.setItem('isLogin', 'true'); // 模拟登录状态
+                // window.location.href = 'login.html'; // 实际项目中打开此行
+            }
+
+            // 初始化用户信息
+            initUserInfo();
+            
+            // 加载健康信息
+            loadHealthInfo();
+            
+            // 绑定事件
+            bindEvents();
+        };
+
+        // 初始化用户信息
+        function initUserInfo() {
+            const username = localStorage.getItem('username') || '药食养生家';
+            const userTag = localStorage.getItem('userTag') || '已完善健康信息 | 养生达人';
+
+            document.getElementById('showUsername').textContent = username;
+            document.getElementById('usernameInput').value = username;
+            document.getElementById('showUserTag').textContent = userTag;
+            document.getElementById('usertagInput').value = userTag;
+        }
+
+        // 绑定所有事件
+        function bindEvents() {
+            // 内容切换事件
+            bindContentTabEvents();
+            
+            // 健康信息编辑事件
+            bindHealthEditEvents();
+            
+            // 退出登录事件
+            bindLogoutEvent();
+        }
+
+        // 内容切换事件（核心修复）
+        function bindContentTabEvents() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentItems = document.querySelectorAll('.content-item');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // 移除所有导航激活状态
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    // 添加当前导航激活状态
+                    item.classList.add('active');
+                    
+                    // 获取要显示的内容标签
+                    const tab = item.getAttribute('data-tab');
+                    
+                    // 隐藏所有内容
+                    contentItems.forEach(content => content.classList.remove('active'));
+                    
+                    // 显示对应内容
+                    const targetContent = document.getElementById(`${tab}Content`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // 健康信息编辑相关事件
+        function bindHealthEditEvents() {
+            // 显示编辑区域
+            document.getElementById('showEditBtn').addEventListener('click', function() {
+                document.getElementById('healthView').style.display = 'none';
+                document.getElementById('healthEdit').style.display = 'block';
+            });
+            
+            // 取消编辑
+            document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                document.getElementById('healthEdit').style.display = 'none';
+                document.getElementById('healthView').style.display = 'block';
+            });
+            
+            // 保存健康信息
+document.getElementById('saveHealthBtn').addEventListener('click', async function() {
+    // ... 前面获取 disease, goal, preference, allergy 的代码保持不变 ...
+    const disease = /* ... */;
+    const goal = /* ... */;
+    const preference = /* ... */;
+    const allergy = /* ... */;
+
+    const healthData = { disease, goal, preference, allergy };
+    const userId = localStorage.getItem('userId'); // 从本地获取当前登录用户的ID
+
+    if (!userId) return alert('未登录，请先登录！');
+
+    try {
+        // 调用我们之前在 main.py 里写好的 PUT 接口
+        const response = await fetch(`http://127.0.0.1:8000/users/${userId}/preferences`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preferences: healthData }) // 包装在 preferences 键下
+        });
+
+        if (response.ok) {
+            // 同步保存到本地，减少刷新时的请求
+            localStorage.setItem('healthInfo', JSON.stringify(healthData));
+
+            // ... 后续更新页面显示的 DOM 操作保持不变 ...
+            document.getElementById('healthEdit').style.display = 'none';
+            document.getElementById('healthView').style.display = 'block';
+            alert('健康信息云端保存成功！');
+        } else {
+            alert('保存失败，请稍后重试。');
+        }
+    } catch (error) {
+        console.error('请求失败:', error);
+        alert('网络错误');
+    }
+});
+        }
+
+        // 退出登录事件
+        function bindLogoutEvent() {
+            document.getElementById('logoutBtn').addEventListener('click', function () {
+                if (confirm('确定退出登录？')) {
+                    localStorage.removeItem('isLogin');
+                    localStorage.removeItem('username');
+                    localStorage.removeItem('userTag');
+                    alert('退出成功！');
+                    // window.location.href = 'login.html'; // 实际项目中打开此行
+                }
+            });
+        }
+
+        // 加载健康信息
+        function loadHealthInfo() {
+            // 从localStorage获取保存的健康信息
+            const healthData = JSON.parse(localStorage.getItem('healthInfo')) || {
+                disease: '无基础疾病',
+                goal: '养脾胃、祛湿气',
+                preference: '清淡、低糖',
+                allergy: '无'
+            };
+            
+            // 更新页面显示
+            document.getElementById('showDisease').textContent = healthData.disease;
+            document.getElementById('showGoal').textContent = healthData.goal;
+            document.getElementById('showPreference').textContent = healthData.preference;
+            document.getElementById('showAllergy').textContent = healthData.allergy;
+            
+            // 更新编辑区域的值
+            document.getElementById('preferenceInput').value = healthData.preference;
+            document.getElementById('allergyInput').value = healthData.allergy;
+            
+            // 更新编辑区域的勾选状态
+            updateCheckboxSelection('diseaseGroup', healthData.disease);
+            updateCheckboxSelection('goalGroup', healthData.goal);
+        }
+
+        // 更新复选框选中状态
+        function updateCheckboxSelection(groupId, values) {
+            const group = document.getElementById(groupId);
+            const items = group.querySelectorAll('.checkbox-item');
+            const valueList = values.split('、');
+            
+            // 重置所有选中状态
+            items.forEach(item => item.classList.remove('checked'));
+            
+            // 设置选中状态
+            valueList.forEach(value => {
+                const item = group.querySelector(`[data-value="${value}"]`);
+                if (item) item.classList.add('checked');
+            });
+        }
+
+        // 页面跳转函数
+        function navigateTo(url) {
+            // 实际项目中使用此行
+            // window.location.href = url;
+            
+            // 模拟跳转提示
+            alert(`即将跳转到：${url}`);
+        }
+
+        // 打开个人信息编辑弹窗
+        function openUserInfoModal() {
+            document.getElementById('userInfoModal').style.display = 'flex';
+        }
+
+        // 关闭个人信息编辑弹窗
+        function closeUserInfoModal() {
+            document.getElementById('userInfoModal').style.display = 'none';
+        }
+
+        // 保存个人信息
+        function saveUserInfo() {
+            const username = document.getElementById('usernameInput').value.trim();
+            const userTag = document.getElementById('usertagInput').value.trim();
+            
+            if (!username) {
+                alert('请输入昵称！');
+                return;
+            }
+            
+            // 保存到localStorage
+            localStorage.setItem('username', username);
+            localStorage.setItem('userTag', userTag || '养生爱好者');
+            
+            // 更新页面显示
+            document.getElementById('showUsername').textContent = username;
+            document.getElementById('showUserTag').textContent = userTag || '养生爱好者';
+            
+            // 关闭弹窗
+            closeUserInfoModal();
+            
+            alert('个人资料保存成功！');
+        }
+
+        // 打开头像上传（模拟）
+        function openAvatarUpload() {
+            alert('头像上传功能已触发，可在此处接入图片上传接口');
+        }
+    </script>
+</body>
+</html>
