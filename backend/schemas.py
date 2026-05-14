@@ -1,19 +1,18 @@
-# backend/schemas.py
+from typing import List, Optional, Dict, Any
 from pydantic import BaseModel
-from typing import Optional, Dict, Any
 
 # --- 元素 (Element) 的 schemas ---
 class ElementBase(BaseModel):
     name: str
     category: Optional[str] = None
     description: Optional[str] = None
+    tags: List[str] = []
 
 class ElementCreate(ElementBase):
     pass
 
 class ElementOut(ElementBase):
     id: int
-    # 删掉 Config 类，使用 model_config 字典
     model_config = {"from_attributes": True}
 
 # --- 用户 (User) 的 schemas ---
@@ -25,9 +24,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     preferences: Dict[str, Any]
-    # 删掉 Config 类，使用 model_config 字典
     model_config = {"from_attributes": True}
-# ... 保持原有的 schemas 不变，新增以下内容 ...
 
 class UserCreate(BaseModel):
     username: str
@@ -36,3 +33,9 @@ class UserCreate(BaseModel):
 class UserLogin(BaseModel):
     username: str
     password: str
+
+# --- AI 与推荐功能预留的 schemas ---
+class AIAnalysisResult(BaseModel):
+    constitution: str  # 体质，例如："湿热体质"
+    description: str   # 症状描述
+    recommended_tags: List[str]  # 推荐标签

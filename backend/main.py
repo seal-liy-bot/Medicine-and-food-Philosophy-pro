@@ -1,10 +1,11 @@
 # backend/main.py
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 import models, schemas, crud
 from database import SessionLocal, engine
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import File, UploadFile
+from typing import List
 import asyncio
 
 # 初始化时在数据库中生成所有表结构 (如果表已存在则不会覆盖)
@@ -86,34 +87,67 @@ async def analyze_tongue(file: UploadFile = File(...)):
     }
 
 
-@app.get("/users/{user_id}/recommendations", response_model=list[schemas.ElementOut], tags=["Recommendations"])
-def get_personalized_recommendations(user_id: int, limit: int = 5, db: Session = Depends(get_db)):
+@app.get("/api/recommendations", response_model=List[schemas.ElementOut], tags=["Core Features"])
+def get_hybrid_recommendations(
+        constitution: str = Query("平和体质", description="用户的中医体质"),
+        preferred_tags: Optional[List[str]] = Query(None, description="用户选中的偏好标签，如 ['茶饮', '甘味']"),
+        db: Session = Depends(get_db)
+):
     """
-    【预留接口】根据用户的健康标签、历史收藏等数据，推荐食谱和药材。
+    V3.0 终极混合推荐引擎：中医禁忌规则 (安全底线) + Tag 偏好算法 (个性化)
     """
-    # 1. 获取用户信息和偏好
-    db_user = crud.get_user(db, user_id)
-    if not db_user:
-        raise HTTPException(status_code=404, detail="User not found")
+    # ==========================================
+    # 第一层：知识规则层（老中医的“一票否决权”）
+    # ==========================================
+    # 1. 定义体质的【对症关键词】和【禁忌关键词】
+    medical_rules = {
+        "湿热体质": {"symptom": "清热", "taboo": ["温性", "热性", "大补"]},
+        "阴虚体质": {"symptom": "滋阴", "taboo": ["温性", "热性", "辛味"]},
+        "气虚体质": {"symptom": "补气", "taboo": ["寒性", "凉性", "破气"]},
+        "痰湿体质": {"symptom": "化痰", "taboo": ["滋阴", "寒性"]},
+        "阳虚体质": {"symptom": "温阳", "taboo": ["寒性", "凉性", "清热"]},
+        "平和体质": {"symptom": "健脾", "taboo": ["大补", "大寒"]}
+    }
 
-    user_prefs = db_user.preferences or {}
+    rule = medical_rules.get(constitution, medical_rules["平和体质"])
+    taboo_tags = set(rule["taboo"])  # 拿到该体质的禁忌标签
 
-    # TODO: 未来这里可以接入协同过滤算法，或者把 user_prefs 发给大模型让它做推荐决策
-
-    # 2. 当前的“伪推荐”逻辑：根据用户设定的“调理目标(goal)”做简单的文本匹配
-    goals_str = user_prefs.get("goal", "")  # 例如："养脾胃、祛湿气"
-
-    # 查出所有食谱和药材
+    # 2. 从数据库拉取所有药材
     all_elements = db.query(models.Element).all()
 
-    recommended = []
-    for el in all_elements:
-        # 如果食谱的描述里包含了用户的调理目标关键词，就加进推荐列表
-        if any(keyword in (el.description or "") for keyword in goals_str.split('、')):
-            recommended.append(el)
+    # 3. 执行“红线过滤”：只要药材的 tags 里包含了禁忌词，直接踢出候选池！
+    safe_candidates = []
+    for item in all_elements:
+        item_tags = set(item.tags or [])
+        # 如果该药材没有触碰禁忌红线，才允许进入安全池
+        if not item_tags.intersection(taboo_tags):
+            safe_candidates.append(item)
 
-    # 如果没匹配到，就随机返回几个兜底
-    if not recommended:
-        recommended = all_elements[:limit]
+    # ==========================================
+    # 第二层：内容推荐层（AI 的“精准投喂”）
+    # ==========================================
+    scored_candidates = []
+    user_prefs = set(preferred_tags or [])
 
-    return recommended[:limit]
+    for item in safe_candidates:
+        item_tags = set(item.tags or [])
+        score = 0
+
+        # 加分项 A：如果药材符合该体质的【核心对症关键词】（如气虚吃补气），直接加 10 分的大权重！
+        if rule["symptom"] in item_tags or rule["symptom"] in (item.description or ""):
+            score += 10
+
+        # 加分项 B：用户手动选中的偏好标签，命中一个加 2 分
+        if user_prefs:
+            match_count = len(user_prefs.intersection(item_tags))
+            score += (match_count * 2)
+
+        # 把药材和它的最终得分绑在一起
+        scored_candidates.append((score, item))
+
+    # 4. 根据总得分从高到低排序 (降序)
+    scored_candidates.sort(key=lambda x: x[0], reverse=True)
+
+    # 5. 提取排名前 5 的药食同源材料返回给前端
+    final_recommendations = [item for score, item in scored_candidates]
+    return final_recommendations[:5]

@@ -21,6 +21,7 @@ class Element(Base):
     name = Column(String(100), index=True, nullable=False) # 元素名称
     category = Column(String(50)) # 元素分类，方便前端筛选
     description = Column(String(255)) # 元素描述
+    tags = Column(JSON, default=list)
 
 # 3. 组合规则表 (Combinations) - 记录 A + B = C
 class Combination(Base):
